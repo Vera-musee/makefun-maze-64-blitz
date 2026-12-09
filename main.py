@@ -24,37 +24,43 @@ def shortest(rows, r, c):
     e = grid.find(b"E")
     if s < 0 or e < 0:
         return -1
-    seen = bytearray(n)
-    seen[s] = 1
+    # dist doubles as the visited set; E is reported the moment it is
+    # first reached, one level before the old pop-time check would see it.
+    dist = [-1] * n
+    dist[s] = 0
     q = deque([s])
-    dist = 0
     while q:
-        for _ in range(len(q)):
-            u = q.popleft()
-            if u == e:
-                return dist
-            ur, uc = divmod(u, c)
-            if ur > 0:
-                v = u - c
-                if not seen[v] and grid[v] != 35:  # '#'
-                    seen[v] = 1
-                    q.append(v)
-            if ur + 1 < r:
-                v = u + c
-                if not seen[v] and grid[v] != 35:
-                    seen[v] = 1
-                    q.append(v)
-            if uc > 0:
-                v = u - 1
-                if not seen[v] and grid[v] != 35:
-                    seen[v] = 1
-                    q.append(v)
-            if uc + 1 < c:
-                v = u + 1
-                if not seen[v] and grid[v] != 35:
-                    seen[v] = 1
-                    q.append(v)
-        dist += 1
+        u = q.popleft()
+        d = dist[u] + 1
+        ur, uc = divmod(u, c)
+        if ur > 0:
+            v = u - c
+            if dist[v] < 0 and grid[v] != 35:  # '#'
+                if v == e:
+                    return d
+                dist[v] = d
+                q.append(v)
+        if ur + 1 < r:
+            v = u + c
+            if dist[v] < 0 and grid[v] != 35:
+                if v == e:
+                    return d
+                dist[v] = d
+                q.append(v)
+        if uc > 0:
+            v = u - 1
+            if dist[v] < 0 and grid[v] != 35:
+                if v == e:
+                    return d
+                dist[v] = d
+                q.append(v)
+        if uc + 1 < c:
+            v = u + 1
+            if dist[v] < 0 and grid[v] != 35:
+                if v == e:
+                    return d
+                dist[v] = d
+                q.append(v)
     return -1
 
 
